@@ -52,21 +52,47 @@ public class GestaoEscolar {
     }
 
     // GETTERS para os repositories
-    public SimpleRepository<Aluno> getAlunoRepository() { return alunoRepo; }
-    public SimpleRepository<Funcionario> getFuncionarioRepository() { return funcionarioRepo; }
-    public SimpleRepository<Mensalidade> getMensalidadeRepository() { return mensalidadeRepo; }
-    public SimpleRepository<Curso> getCursoRepository() { return cursoRepo; }
-    public SimpleRepository<Disciplina> getDisciplinaRepository() { return disciplinaRepo; }
-    public SimpleRepository<Turma> getTurmaRepository() { return turmaRepo; }
+    public SimpleRepository<Aluno> getAlunoRepository() {
+        return alunoRepo;
+    }
+    public SimpleRepository<Funcionario> getFuncionarioRepository() {
+        return funcionarioRepo;
+    }
+    public SimpleRepository<Mensalidade> getMensalidadeRepository() {
+        return mensalidadeRepo;
+    }
+    public SimpleRepository<Curso> getCursoRepository() {
+        return cursoRepo;
+    }
+    public SimpleRepository<Disciplina> getDisciplinaRepository() {
+        return disciplinaRepo;
+    }
+    public SimpleRepository<Turma> getTurmaRepository() {
+        return turmaRepo;
+    }
 
-    public int getNextAlunoId() { return nextAlunoId++; }
-    public int getNextFuncionarioId() { return nextFuncionarioId++; }
-    public int getNextMensalidadeId() { return nextMensalidadeId++; }
-    public int getNextCursoId() { return nextCursoId++; }
-    public int getNextDisciplinaId() { return nextDisciplinaId++; }
-    public int getNextTurmaId() { return nextTurmaId++; }
+    public int getNextAlunoId() {
+        return nextAlunoId++;
+    }
+    public int getNextFuncionarioId() {
+        return nextFuncionarioId++;
+    }
+    public int getNextMensalidadeId() {
+        return nextMensalidadeId++;
+    }
+    public int getNextCursoId() {
+        return nextCursoId++;
+    }
+    public int getNextDisciplinaId() {
+        return nextDisciplinaId++;
+    }
+    public int getNextTurmaId() {
+        return nextTurmaId++;
+    }
 
-    public Scanner getScanner() { return scanner; }
+    public Scanner getScanner() {
+        return scanner;
+    }
 
     // ========== MÉTODOS DE PERSISTÊNCIA ==========
     public void carregarTodosDados() {
@@ -101,14 +127,22 @@ public class GestaoEscolar {
             scanner.nextLine();
 
             switch (opcao) {
-                case 1: gerenciarAlunos(); break;
-                case 2: gerenciarFuncionarios(); break;
-                case 3: gerenciarMensalidades(); break;
-                case 4: gerenciarCursos(); break;
-                case 5: gerenciarDisciplinas(); break;
-                case 6: gerenciarTurmas(); break;
-                case 7: facade.relatorioGeral(); break;
-                case 8: facade.cadastroRapidoAluno(); break;
+                case 1: gerenciarAlunos();
+                break;
+                case 2: gerenciarFuncionarios();
+                break;
+                case 3: gerenciarMensalidades();
+                break;
+                case 4: gerenciarCursos();
+                break;
+                case 5: gerenciarDisciplinas();
+                break;
+                case 6: gerenciarTurmas();
+                break;
+                case 7: facade.relatorioGeral();
+                break;
+                case 8: facade.cadastroRapidoAluno();
+                break;
                 case 0:
                     facade.encerramentoSistema();
                     System.out.println("👋 Saindo do sistema...");
@@ -126,8 +160,8 @@ public class GestaoEscolar {
         System.out.println("4 - Gerenciar Cursos");
         System.out.println("5 - Gerenciar Disciplinas");
         System.out.println("6 - Gerenciar Turmas");
-        System.out.println("7 - Relatório Geral (Facade)");
-        System.out.println("8 - Cadastro Rápido (Facade)");
+        System.out.println("7 - Relatório Geral");
+        System.out.println("8 - Cadastro Rápido");
         System.out.println("0 - Sair e Salvar");
         System.out.print("Escolha uma opção: ");
     }
@@ -178,6 +212,84 @@ public class GestaoEscolar {
         } while (opcao != 5);
     }
 
+    public void aplicarEstrategiaDesconto() {
+        System.out.println("\n🎯 === APLICAR ESTRATÉGIA DE DESCONTO ===");
+
+        System.out.print("ID da Mensalidade: ");
+        int mensalidadeId = scanner.nextInt();
+        scanner.nextLine();
+
+        Mensalidade mensalidade = buscarMensalidadePorId(mensalidadeId);
+        if (mensalidade == null) {
+            System.out.println("❌ Mensalidade não encontrada!");
+            return;
+        }
+
+        if (mensalidade.isPaga()) {
+            System.out.println("❌ Mensalidade já está paga - não pode alterar!");
+            return;
+        }
+
+        System.out.println("\n💰 Mensalidade Atual:");
+        System.out.println("Valor Base: R$ " + mensalidade.getValorBase());
+        System.out.println("Valor Final: R$ " + mensalidade.getValorFinal());
+        System.out.println("Desconto: " + mensalidade.getDescricaoDesconto());
+
+        System.out.println("\n🎪 ESCOLHA NOVA ESTRATÉGIA:");
+        System.out.println("1 - Valor Completo (sem desconto)");
+        System.out.println("2 - Bolsa de 10%");
+        System.out.println("3 - Bolsa de 20%");
+        System.out.println("4 - Bolsa de 50%");
+        System.out.println("5 - Desconto Familiar (20%)");
+        System.out.print("Escolha: ");
+
+        int opcao = scanner.nextInt();
+        scanner.nextLine();
+
+        CalculoMensalidadeStrategy novaEstrategia;
+
+        switch (opcao) {
+            case 1:
+                novaEstrategia = EntityFactory.getEstrategiaCompleta();
+                break;
+            case 2:
+                novaEstrategia = EntityFactory.getEstrategiaBolsa10();
+                break;
+            case 3:
+                novaEstrategia = EntityFactory.getEstrategiaBolsa20();
+                break;
+            case 4:
+                novaEstrategia = EntityFactory.getEstrategiaBolsa50();
+                break;
+            case 5:
+                novaEstrategia = EntityFactory.getEstrategiaFamiliar();
+                break;
+            default:
+                System.out.println("❌ Opção inválida!");
+                return;
+        }
+
+        // Cria nova mensalidade com estratégia
+        Mensalidade novaMensalidade = EntityFactory.createMensalidade(
+                mensalidade.getId(),
+                mensalidade.getAlunoId(),
+                mensalidade.getValorBase(),
+                mensalidade.getMesReferencia(),
+                mensalidade.getDataVencimento(),
+                novaEstrategia
+        );
+        novaMensalidade.setPaga(mensalidade.isPaga());
+
+        // Substitui no repositório
+        mensalidadeRepo.remove(mensalidade);
+        mensalidadeRepo.add(novaMensalidade);
+        mensalidadeRepo.saveToFile();
+
+        System.out.println("✅ Estratégia aplicada com sucesso!");
+        System.out.println("📊 Novo valor: R$ " + novaMensalidade.getValorFinal());
+        System.out.println("🎁 Desconto: " + novaMensalidade.getDescricaoDesconto());
+    }
+
     // ========== GERENCIAMENTO DE MENSALIDADES ==========
     private void gerenciarMensalidades() {
         int opcao;
@@ -187,7 +299,8 @@ public class GestaoEscolar {
             System.out.println("2 - Gerar Mensalidade");
             System.out.println("3 - Pagar Mensalidade");
             System.out.println("4 - Remover Mensalidade");
-            System.out.println("5 - Voltar");
+            System.out.println("5 - Aplicar Estratégia de Desconto");
+            System.out.println("6 - Voltar");
             System.out.print("Escolha: ");
             opcao = scanner.nextInt();
             scanner.nextLine();
@@ -197,6 +310,7 @@ public class GestaoEscolar {
                 case 2: gerarMensalidade(); break;
                 case 3: pagarMensalidade(); break;
                 case 4: removerMensalidade(); break;
+                case 5: aplicarEstrategiaDesconto(); break;
             }
         } while (opcao != 5);
     }
@@ -493,21 +607,43 @@ public class GestaoEscolar {
             return;
         }
 
-        System.out.print("Valor: ");
-        double valor = scanner.nextDouble();
+        System.out.print("Valor base: R$ ");
+        double valorBase = scanner.nextDouble();
         scanner.nextLine();
         System.out.print("Mês/Ano (ex: JANEIRO/2024): ");
         String mes = scanner.nextLine();
         System.out.print("Data vencimento (dd/mm/aaaa): ");
         String vencimento = scanner.nextLine();
 
-        // FACTORY PATTERN
+        // OFERECER ESTRATÉGIAS NO CADASTRO
+        System.out.println("\n💡 Estratégia de Cobrança:");
+        System.out.println("1 - Valor Completo");
+        System.out.println("2 - Com Bolsa de 10%");
+        System.out.println("3 - Com Bolsa de 20%");
+        System.out.println("4 - Desconto Familiar");
+        System.out.print("Escolha: ");
+        int estrategiaOpcao = scanner.nextInt();
+        scanner.nextLine();
+
+        CalculoMensalidadeStrategy estrategia;
+        switch (estrategiaOpcao) {
+            case 2: estrategia = EntityFactory.getEstrategiaBolsa10(); break;
+            case 3: estrategia = EntityFactory.getEstrategiaBolsa20(); break;
+            case 4: estrategia = EntityFactory.getEstrategiaFamiliar(); break;
+            default: estrategia = EntityFactory.getEstrategiaCompleta(); break;
+        }
+
+        // FACTORY + STRATEGY
         Mensalidade mensalidade = EntityFactory.createMensalidade(
-                getNextMensalidadeId(), alunoId, valor, mes, vencimento
+                getNextMensalidadeId(), alunoId, valorBase, mes, vencimento, estrategia
         );
+
         mensalidadeRepo.add(mensalidade);
         mensalidadeRepo.saveToFile();
-        System.out.println("✅ Mensalidade gerada com sucesso! ID: " + mensalidade.getId());
+
+        System.out.println("✅ Mensalidade gerada!");
+        System.out.println("💰 Valor Final: R$ " + mensalidade.getValorFinal());
+        System.out.println("🎁 " + mensalidade.getDescricaoDesconto());
     }
 
     public void pagarMensalidade() {
